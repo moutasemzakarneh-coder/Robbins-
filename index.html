@@ -1,0 +1,169 @@
+<!-- file: index.html --><!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Business Tools Hub PRO</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>  <style>
+    body {
+      margin: 0;
+      font-family: Arial;
+      background: #0b1220;
+      color: white;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 220px;
+      background: #111827;
+      height: 100vh;
+      padding: 20px;
+    }
+
+    .sidebar h2 { color: #fbbf24; }
+
+    .menu button {
+      width: 100%;
+      margin: 5px 0;
+      padding: 10px;
+      border: none;
+      background: #1f2937;
+      color: white;
+      cursor: pointer;
+      border-radius: 8px;
+    }
+
+    .menu button:hover { background: #334155; }
+
+    .main { flex: 1; padding: 20px; }
+
+    .card {
+      background: #1f2937;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      border-radius: 8px;
+      border: none;
+    }
+
+    button.action {
+      margin-top: 10px;
+      padding: 10px;
+      background: #fbbf24;
+      border: none;
+      cursor: pointer;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+
+    button.action:hover { background: #f59e0b; }
+
+    #qrcode { margin-top: 10px; }
+
+    img.recipe-img {
+      width: 100%;
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+
+    ul { line-height: 1.8; }
+  </style></head><body><div class="sidebar">
+  <h2>Tools Hub</h2>
+  <div class="menu">
+    <button onclick="show('pdf')">PDF Tool</button>
+    <button onclick="show('qr')">QR Generator</button>
+    <button onclick="show('notes')">Notes</button>
+    <button onclick="show('calc')">Calculator</button>
+    <button onclick="show('pass')">Password</button>
+    <button onclick="show('recipes')">Recipes</button>
+  </div>
+</div><div class="main">  <div class="card" id="pdf">
+    <h3>PDF Generator</h3>
+    <textarea id="pdfText"></textarea>
+    <button class="action" onclick="makePDF()">Generate PDF</button>
+  </div>  <div class="card" id="qr" style="display:none">
+    <h3>QR Generator</h3>
+    <input id="qrText">
+    <button class="action" onclick="makeQR()">Generate QR</button>
+    <div id="qrcode"></div>
+  </div>  <div class="card" id="notes" style="display:none">
+    <h3>Notes</h3>
+    <textarea id="noteText"></textarea>
+    <button class="action" onclick="saveNote()">Save</button>
+  </div>  <div class="card" id="calc" style="display:none">
+    <h3>Calculator</h3>
+    <input id="calcInput">
+    <button class="action" onclick="calc()">Calculate</button>
+    <p id="calcResult"></p>
+  </div>  <div class="card" id="pass" style="display:none">
+    <h3>Password Generator</h3>
+    <button class="action" onclick="genPass()">Generate</button>
+    <p id="password"></p>
+  </div>  <!-- NEW RECIPES SECTION -->  <div class="card" id="recipes" style="display:none">
+    <h3>Turkish Cuisine</h3><img class="recipe-img" src="recipe.png" alt="recipe image">
+
+<h4>Turkish Salad</h4>
+<ul>
+  <li>4 finely chopped tomatoes</li>
+  <li>1/2 finely chopped onion</li>
+  <li>coriander</li>
+  <li>2 chili peppers</li>
+  <li>1 tablespoon cumin</li>
+  <li>pinch of salt</li>
+  <li>4 tablespoons vegetable oil</li>
+</ul>
+
+<h4>Bulgur Dish</h4>
+<ul>
+  <li>1 kg bulgur</li>
+  <li>1 tablespoon ghee</li>
+  <li>1 finely chopped onion</li>
+  <li>1 tablespoon tomato paste</li>
+</ul>
+
+  </div></div><script>
+  function show(id){
+    document.querySelectorAll('.card').forEach(c => c.style.display='none');
+    document.getElementById(id).style.display='block';
+  }
+
+  function makePDF(){
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    let text = document.getElementById("pdfText").value || "Empty PDF";
+    doc.text(text, 10, 10);
+    doc.save("file.pdf");
+  }
+
+  function makeQR(){
+    document.getElementById("qrcode").innerHTML = "";
+    let text = document.getElementById("qrText").value;
+    new QRCode(document.getElementById("qrcode"), text);
+  }
+
+  function saveNote(){
+    let text = document.getElementById("noteText").value;
+    localStorage.setItem("note", text);
+  }
+
+  function calc(){
+    let val = document.getElementById("calcInput").value;
+    try {
+      document.getElementById("calcResult").innerText = Function("return "+val)();
+    } catch {
+      document.getElementById("calcResult").innerText = "Error";
+    }
+  }
+
+  function genPass(){
+    let chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$%";
+    let pass = "";
+    for(let i=0;i<12;i++) pass += chars[Math.floor(Math.random()*chars.length)];
+    document.getElementById("password").innerText = pass;
+  }
+</script></body>
+</html>
